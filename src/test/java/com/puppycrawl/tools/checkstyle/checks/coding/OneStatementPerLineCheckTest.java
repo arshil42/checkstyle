@@ -429,6 +429,12 @@ public class OneStatementPerLineCheckTest extends AbstractModuleTestSupport {
                 expected);
     }
 
+    /**
+     * This test cannot use a verify method as it checks the internal state of the check rather than
+     * the violations it reports. It only verifies through reflection that the {@code nestingScope}
+     * and {@code isFirstStatementOfLambdaOrAnonymous} fields are cleared in {@code beginTree},
+     * which no audit output shows.
+     */
     @Test
     public void testClearState() {
         final OneStatementPerLineCheck check = new OneStatementPerLineCheck();

@@ -402,6 +402,11 @@ public class DescendantTokenCheckTest extends AbstractModuleTestSupport {
                 expected);
     }
 
+    /**
+     * This test cannot use a verify method as it checks the internal state of the check rather than
+     * the violations it reports. It only verifies through reflection that the {@code counts} field
+     * is cleared in {@code beginTree}, which no audit output shows.
+     */
     @Test
     public void testClearState() throws Exception {
         final DescendantTokenCheck check = new DescendantTokenCheck();

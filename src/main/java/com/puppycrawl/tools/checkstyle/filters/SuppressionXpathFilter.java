@@ -187,8 +187,8 @@ import com.puppycrawl.tools.checkstyle.utils.FilterUtil;
  * <li>
  * {@code files} - a <a href="https://checkstyle.org/property-types.html#Pattern">Pattern</a>
  * matched against the file name associated with an audit
- * event. It is optional. If unmatched, all Unix path separators (/)
- * are converted to Windows separators (\) and retried.
+ * event. It is optional. If unmatched, all Windows path separators (\) in the file name
+ * are converted to Unix separators (/) and retried.
  * </li>
  * <li>
  * {@code checks} - a <a href="https://checkstyle.org/property-types.html#Pattern">Pattern</a>

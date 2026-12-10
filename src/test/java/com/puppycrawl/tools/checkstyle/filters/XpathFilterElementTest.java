@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.TreeWalkerAuditEvent;
+import com.puppycrawl.tools.checkstyle.api.Violation;
 import net.sf.saxon.Configuration;
 import net.sf.saxon.sxpath.XPathEvaluator;
 import net.sf.saxon.sxpath.XPathExpression;
@@ -76,6 +77,40 @@ public class XpathFilterElementTest extends AbstractModuleTestSupport {
         final TreeWalkerAuditEvent ev = new TreeWalkerAuditEvent(null,
                 file.getName(), null, null);
         assertWithMessage("Event should be accepted")
+                .that(filter.accept(ev))
+                .isTrue();
+    }
+
+    /**
+     * We cannot use standard Input files for this test because we need to explicitly
+     * simulate a Windows path separator ('\') to verify the fallback logic. If we used
+     * real Input files, the path separator would be '/' when tests run on Linux CI.
+     */
+    @Test
+    public void testWindowsPathSeparatorFallback() {
+        final XpathFilterElement filter = new XpathFilterElement(
+                "/src/main/java/MyClass\\.java", null, null, null, null);
+        final Violation violation = new Violation(1, 0, "", "", null, null, getClass(), null);
+        final TreeWalkerAuditEvent ev = new TreeWalkerAuditEvent(null,
+                "C:\\src\\main\\java\\MyClass.java", violation, null);
+        assertWithMessage("Windows file path should match Unix-style regex")
+                .that(filter.accept(ev))
+                .isFalse();
+    }
+
+    /**
+     * We cannot use standard Input files for this test because we need to explicitly
+     * simulate a Windows path separator ('\') to verify the fallback logic. If we used
+     * real Input files, the path separator would be '/' when tests run on Linux CI.
+     */
+    @Test
+    public void testWindowsPathSeparatorFallbackNoMatch() {
+        final XpathFilterElement filter = new XpathFilterElement(
+                "/src/main/java/MyClass\\.java", null, null, null, null);
+        final Violation violation = new Violation(1, 0, "", "", null, null, getClass(), null);
+        final TreeWalkerAuditEvent ev = new TreeWalkerAuditEvent(null,
+                "C:\\src\\main\\java\\OtherClass.java", violation, null);
+        assertWithMessage("Windows file path should not match regex for different file")
                 .that(filter.accept(ev))
                 .isTrue();
     }

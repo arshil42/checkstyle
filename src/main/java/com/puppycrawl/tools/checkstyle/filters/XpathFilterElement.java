@@ -136,10 +136,35 @@ public final class XpathFilterElement implements TreeWalkerFilter {
      */
     private boolean isFileNameAndModuleAndModuleNameMatching(TreeWalkerAuditEvent event) {
         return event.fileName() != null
-                && (fileRegexp == null || fileRegexp.matcher(event.fileName()).find())
+                && (fileRegexp == null || isFileMatch(event.fileName()))
                 && event.violation() != null
                 && (moduleId == null || moduleId.equals(event.getModuleId()))
                 && (checkRegexp == null || checkRegexp.matcher(event.getSourceName()).find());
+    }
+
+    /**
+     * Is matching by file name, retrying with Unix path separators.
+     *
+     * @param fileName the name of the file to check
+     * @return true if the file matches the regexp
+     */
+    private boolean isFileMatch(String fileName) {
+        return fileRegexp.matcher(fileName).find()
+                || matchAfterSlashNormalization(fileName);
+    }
+
+    /**
+     * Returns the file regex match against the backslash-normalized file name,
+     * but only when normalization changed the string, so the same regex is not
+     * run twice on identical input.
+     *
+     * @param fileName the original file name
+     * @return true if the normalized file name matches the file regex
+     */
+    private boolean matchAfterSlashNormalization(String fileName) {
+        final String slashesFileName = fileName.replace('\\', '/');
+        return !slashesFileName.equals(fileName)
+                && fileRegexp.matcher(slashesFileName).find();
     }
 
     /**

@@ -118,6 +118,39 @@ public class SuppressFilterElementTest {
                 .isTrue();
     }
 
+    /**
+     * This test should remain as a low level pure unit test.
+     * It checks each combination of matching and not matching line and column
+     * on one event, which an input file can not cover without many suppressions.
+     */
+    @Test
+    public void testDecideByLineAndColumn() {
+        final Violation violation =
+            new Violation(10, 10, "", "", null, null, getClass(), null);
+        final AuditEvent ev = new AuditEvent(this, "FirstTest.java", violation);
+        final SuppressFilterElement bothMatch =
+                new SuppressFilterElement("Test", "Test", null, null, "10", "10");
+        final SuppressFilterElement onlyLineMatches =
+                new SuppressFilterElement("Test", "Test", null, null, "10", "5");
+        final SuppressFilterElement onlyColumnMatches =
+                new SuppressFilterElement("Test", "Test", null, null, "5", "10");
+        final SuppressFilterElement noneMatch =
+                new SuppressFilterElement("Test", "Test", null, null, "5", "5");
+
+        assertWithMessage("Line and column match")
+                .that(bothMatch.accept(ev))
+                .isFalse();
+        assertWithMessage("Column does not match")
+                .that(onlyLineMatches.accept(ev))
+                .isTrue();
+        assertWithMessage("Line does not match")
+                .that(onlyColumnMatches.accept(ev))
+                .isTrue();
+        assertWithMessage("Neither line nor column match")
+                .that(noneMatch.accept(ev))
+                .isTrue();
+    }
+
     @Test
     public void testDecideByNoCriteriaConfigured() {
         final Violation violation =

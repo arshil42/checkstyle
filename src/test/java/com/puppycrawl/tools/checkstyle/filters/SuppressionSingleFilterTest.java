@@ -19,9 +19,13 @@
 
 package com.puppycrawl.tools.checkstyle.filters;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+import static com.puppycrawl.tools.checkstyle.internal.utils.TestUtil.getExpectedThrowable;
+
 import org.junit.jupiter.api.Test;
 
 import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
+import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineCheck;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtil;
 
@@ -37,6 +41,43 @@ public class SuppressionSingleFilterTest extends AbstractModuleTestSupport {
     @Override
     public String getPackageLocation() {
         return "com/puppycrawl/tools/checkstyle/filters/suppressionsinglefilter";
+    }
+
+    /**
+     * This test should remain as a low level pure unit test.
+     * It checks the configuration error thrown by {@code finishLocalSetup}, which
+     * happens before any file is checked, so there are no violations to verify.
+     */
+    @Test
+    public void testInvalidLines() {
+        final SuppressionSingleFilter filter = new SuppressionSingleFilter();
+        filter.setLines("abc");
+        final CheckstyleException exc = getExpectedThrowable(CheckstyleException.class,
+                filter::finishLocalSetup);
+        assertWithMessage("Invalid error message")
+                .that(exc.getMessage())
+                .isEqualTo("Invalid value of lines 'abc' or columns 'null': "
+                        + "For input string: \"abc\"");
+        assertWithMessage("Invalid exception cause")
+                .that(exc.getCause())
+                .isInstanceOf(NumberFormatException.class);
+    }
+
+    /**
+     * This test should remain as a low level pure unit test.
+     * It checks the configuration error thrown by {@code finishLocalSetup}, which
+     * happens before any file is checked, so there are no violations to verify.
+     */
+    @Test
+    public void testInvalidColumns() {
+        final SuppressionSingleFilter filter = new SuppressionSingleFilter();
+        filter.setColumns("1-x");
+        final CheckstyleException exc = getExpectedThrowable(CheckstyleException.class,
+                filter::finishLocalSetup);
+        assertWithMessage("Invalid error message")
+                .that(exc.getMessage())
+                .isEqualTo("Invalid value of lines 'null' or columns '1-x': "
+                        + "For input string: \"x\"");
     }
 
     @Test

@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 
 import com.puppycrawl.tools.checkstyle.AbstractAutomaticBean;
 import com.puppycrawl.tools.checkstyle.api.AuditEvent;
+import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.Filter;
 
 /**
@@ -164,8 +165,14 @@ public class SuppressionSingleFilter extends AbstractAutomaticBean implements Fi
     }
 
     @Override
-    protected void finishLocalSetup() {
-        filter = new SuppressFilterElement(files, checks, message, id, lines, columns);
+    protected void finishLocalSetup() throws CheckstyleException {
+        try {
+            filter = new SuppressFilterElement(files, checks, message, id, lines, columns);
+        }
+        catch (NumberFormatException exc) {
+            throw new CheckstyleException("Invalid value of lines '" + lines
+                    + "' or columns '" + columns + "': " + exc.getMessage(), exc);
+        }
     }
 
     @Override

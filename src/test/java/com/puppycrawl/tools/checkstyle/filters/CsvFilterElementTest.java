@@ -26,6 +26,7 @@ import static com.puppycrawl.tools.checkstyle.internal.utils.TestUtil.getExpecte
 import org.junit.jupiter.api.Test;
 
 import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
+import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineCheck;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.EqualsVerifierReport;
@@ -184,14 +185,15 @@ public class CsvFilterElementTest extends AbstractModuleTestSupport {
                     MSG_REGEXP_EXCEEDED, "TODO$"),
         };
 
-        final NumberFormatException ex = getExpectedThrowable(NumberFormatException.class, () -> {
+        final CheckstyleException ex = getExpectedThrowable(CheckstyleException.class, () -> {
             verifyFilterWithInlineConfigParser(
                     getPath("InputCsvFilterElementBlankToken.java"),
                     expectedViolation);
         });
         assertWithMessage("Invalid exception message")
-                .that(ex.getMessage())
-                .isEqualTo("For input string: \"\"");
+                .that(ex.getCause().getMessage())
+                .isEqualTo("Invalid value of lines '26, ,28' or columns 'null': "
+                        + "For input string: \"\"");
     }
 
 }
